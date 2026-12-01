@@ -4,7 +4,7 @@ import re
 import time
 import urllib.request
 
-BOT_TOKEN = "8640715250:AAHh8T79wP9-4sQ_2P5t16u7J-Z9b54p4S0"
+BOT_TOKEN = "8960477528:AAFYRfLQRFiMYoPnTEvnuKhycYUgh7M-uUw"
 CHANNEL_ID = "-1003983844084"
 NETLIFY_BASE_URL = "https://video-link-hub.netlify.app/"
 
