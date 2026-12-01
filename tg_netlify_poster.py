@@ -4,7 +4,7 @@ import re
 import time
 import urllib.request
 
-BOT_TOKEN = "8960477528:AAFYRfLQRFiMYoPnTEvnuKhycYUgh7M-uUw"
+BOT_TOKEN = "8640715250:AAHh8T79wP9-4sQ_2P5t16u7J-Z9b54p4S0"
 CHANNEL_ID = "-1003983844084"
 NETLIFY_BASE_URL = "https://video-link-hub.netlify.app/"
 
@@ -14,8 +14,8 @@ BLOGS = [
 ]
 
 STATE_FILE = "posted_ids.json"
-MAX_PER_RUN = 5
-SLEEP_SECONDS = 900
+MAX_PER_RUN = 15
+SLEEP_SECONDS = 30
 
 
 def load_posted():
@@ -31,14 +31,22 @@ def load_posted():
 def save_posted(posted_set):
     try:
         with open(STATE_FILE, "w", encoding="utf-8") as f:
-            json.dump(list(posted_set)[-500:], f)
+            json.dump(list(posted_set)[-1000:], f)
     except Exception:
         pass
 
 
 def fetch_feed(idx, base_url):
-    feed_url = f"{base_url.rstrip('/')}/feeds/posts/default?alt=json&max-results=15"
-    req = urllib.request.Request(feed_url, headers={"User-Agent": "Mozilla/5.0"})
+    ts = int(time.time())
+    feed_url = f"{base_url.rstrip('/')}/feeds/posts/default?alt=json&orderby=published&max-results=50&_={ts}"
+    req = urllib.request.Request(
+        feed_url,
+        headers={
+            "User-Agent": "Mozilla/5.0",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+        },
+    )
     with urllib.request.urlopen(req, timeout=20) as resp:
         status = resp.getcode()
         data = json.loads(resp.read().decode("utf-8"))
@@ -110,7 +118,7 @@ def run_once():
                 print(f"TG send error: {e}", flush=True)
 
         if sent_count >= MAX_PER_RUN:
-            print(f"Reached safe batch limit ({MAX_PER_RUN}). Remaining will run next time.", flush=True)
+            print(f"Reached safe batch limit ({MAX_PER_RUN}). Remaining will run in 30s.", flush=True)
             break
 
     print(f"Run finished. Sent: {sent_count} | Sleeping {SLEEP_SECONDS}s...", flush=True)
